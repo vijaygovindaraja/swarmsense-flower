@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "swarmsense"
+version = "1.0.0"
+description = "SwarmSense-DNN: trust-weighted hierarchical federated anomaly detection (Flower Baseline)"
+license = "Apache-2.0"
+dependencies = [
+    "flwr[simulation]>=1.18.0",
+    "flwr-datasets>=0.5.0",
+    "torch>=2.2.0",
+    "pandas>=2.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+[tool.flwr.app]
+publisher = "vijaygovindaraja"
+
+[tool.flwr.app.components]
+serverapp = "swarmsense.server_app:app"
+clientapp = "swarmsense.client_app:app"
+
+[tool.flwr.app.config]
+strategy = "swarmsense"          # "swarmsense" or "fedavg"
+num-server-rounds = 15
+num-nodes = 100
+cluster-size = 10
+pheromone-decay = 0.1
+local-epochs = 1
+batch-size = 32
+learning-rate = 0.001
+weight-decay = 0.01
+dp-enabled = true
+dp-epsilon = 1.0
+dp-delta = 0.00001
+dp-clip = 1.0
+byzantine-fraction = 0.2
+results-dir = "results"
+dataset.name = "nslkdd"          # "nslkdd" or "unsw"
+dataset.hf-path = ""             # Hugging Face dataset id; empty = use local-path
+dataset.local-path = "data/KDDTrain+.txt"
+dataset.seed = 0
+
+
+#######################################################################
+# CONFIGURATION MIGRATION NOTICE:
+#
+# What was previously called "federation config" for SuperLink
+# connections in pyproject.toml has been renamed and moved.
+#
+# These settings are now **SuperLink connection configuration**
+# and are defined in the Flower configuration file.
+#
+# The entries below are commented out intentionally and are kept
+# only as a migration reference.
+#
+# Docs: https://flower.ai/docs/framework/ref-flower-configuration.html
+#######################################################################
+
+# [tool.flwr.federations]
+# default = "local-simulation"
+
+# [tool.flwr.federations.local-simulation]
+# options.num-supernodes = 100
+# options.backend.client-resources.num-cpus = 1
+# options.backend.client-resources.num-gpus = 0.0
