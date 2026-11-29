@@ -30,7 +30,7 @@ dataset: [NSL-KDD, UNSW-NB15]
 | Setting | Value |
 |---|---|
 | Nodes / cluster size | 100 / 10 |
-| Rounds | 15 (30 for clean runs) |
+| Rounds | 15 |
 | Local epochs | 1 |
 | Optimizer | AdamW, lr 1e-3, weight decay 0.01, batch 32 |
 | Pheromone decay (rho) | 0.1 |
@@ -50,17 +50,20 @@ flwr run . --run-config "byzantine-fraction=0.0"               # clean setting
 
 ## Results (test set accuracy)
 
+All numbers below were produced with `flwr run` (100 simulated SuperNodes, 15 rounds, CPU). Per-round histories are in `results_flower/`.
+
 | Dataset | Byzantine nodes | FedAvg | SwarmSense (with DP) | Seeds |
 |---|---|---|---|---|
-| NSL-KDD | 0% | 98.9% | 98.8% | 1 |
-| NSL-KDD | 20% | 91.4% (93.2 / 91.5 / 89.6) | **97.7%** (98.0 / 97.9 / 97.3) | 3 |
-| UNSW-NB15 | 20% | 90.7% | **93.1%** | 1 |
+| NSL-KDD | 0% | 98.5% | 98.1% | 1 |
+| NSL-KDD | 20% | 89.8% (88.1 / 91.1 / 90.4) | **97.7%** (98.2 / 97.8 / 97.3) | 3 |
+| UNSW-NB15 | 20% | 90.9% | **93.4%** | 1 |
 
-**Where these numbers come from:** `results_reference/standalone_experiment.py`, a single-file script with the same model, aggregation rule, privacy noise and attack as the Flower app. Its logs are in `results_reference/`. The Flower app in `swarmsense/` has been run end to end with `flwr run`, but the full table has not yet been regenerated through Flower. That is the next step before this is proposed as an official baseline.
-
-- With no attackers, SwarmSense matches FedAvg.
-- With 20% attackers, SwarmSense keeps its accuracy while FedAvg drops, and FedAvg recovers much more slowly (NSL-KDD, round 10: about 70% vs. 95%).
+- With no attackers, SwarmSense matches FedAvg (and pays a small cost for differential privacy).
+- With 20% attackers, SwarmSense keeps its accuracy while FedAvg drops by about 9 points on NSL-KDD. SwarmSense also recovers much faster: at round 10 on NSL-KDD (seed 0), SwarmSense is at 95.5% and FedAvg at 68.0% (validation split).
 - The paper reports 91.4% for SwarmSense under a 20% Byzantine attack.
+- FedAvg here runs without differential privacy, so the comparison favors FedAvg.
+
+`results_reference/` holds an earlier single-file version of the same experiment, used during development. Its numbers differ slightly because it splits the data across nodes differently.
 
 ## Differences from the paper
 
